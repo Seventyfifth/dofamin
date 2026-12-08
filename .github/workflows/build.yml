@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -44,3 +47,10 @@ jobs:
         with:
           name: Dofamin-ipa
           path: Dofamin.ipa
+
+      - name: Publish to "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Dofamin.ipa --title "Дофамин (последняя сборка)" --notes "Собрано из ${GITHUB_SHA::7}" --target "$GITHUB_SHA"
